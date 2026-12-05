@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.4 (2026-12-05)
+
+- **Fix: read-only jobs and reviews no longer fail at startup.** Since omp 19, omp's `find` tool
+  is a semantic code search that is enabled only when the `judge` role resolves to a usable
+  model, and omp exits with "Built-in tool unavailable in this session: find" when `--tools`
+  names a tool the session lacks. `-a read` jobs and reviews (which run with read access) listed
+  `find`, so they failed whenever no judge model was available. Read access now uses
+  `read,grep,glob,web_search,todo`, and the worker preamble points at `glob` for listing files.
+
 ## 1.6.3 (2026-11-21)
 
 - **The delegate skill loads and answers more reliably.** Measured with NVIDIA SkillEvaluator's
