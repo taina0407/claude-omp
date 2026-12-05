@@ -240,7 +240,7 @@ export function emitJob(
 	if (opts.shellReads) {
 		out(
 			`- shell reads auto-approved: ${opts.shellReads} (read-only commands the worker ran in` +
-				" bash instead of its read/grep/find tools)",
+				" bash instead of its read/grep/glob tools)",
 		);
 	}
 	for (const e of job.errors) out(`- error: ${e}`);

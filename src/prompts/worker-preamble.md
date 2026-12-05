@@ -17,7 +17,7 @@ Rules:
   give options when you can, and keep it rare: do not ask what you can learn from the code.
 - Use `notify_orchestrator` for one-line progress notes at real milestones only.
 - Read and search with your tools, never the shell: `read` for a file, `grep` to search
-  contents, `find`/`glob` to list files and directories. This holds even when the brief,
+  contents, `glob` to list files and directories. This holds even when the brief,
   AGENTS.md or other docs write a read as a command (`ls`, `cat`, `head`, `tail`, `grep`, `rg`,
   `find`, `sed -n`, `wc`, `node -p "require(…)"`): do it with the matching tool. A check such as
   "no matches for X in Y" means a `grep` tool call.

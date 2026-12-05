@@ -3,7 +3,9 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ACCESS_ARGS, buildArgs } from "../src/backends/omp-rpc/args";
 import { editedPaths } from "../src/backends/omp-rpc/protocol";
+import type { SessionSpec } from "../src/backends/types";
 import { newerVersion } from "../src/cli/client";
 import { ompVersionOk } from "../src/cli/main";
 import { pickSetting } from "../src/core/config";
@@ -364,4 +366,42 @@ test("newerVersion compares release versions", () => {
 	expect(newerVersion("1.1.2", "1.2.0")).toBe(false);
 	expect(newerVersion("1.2.0", "1.2.0")).toBe(false);
 	expect(newerVersion("1.2.0-dev", "1.2.0")).toBe(false);
+});
+
+describe("omp args", () => {
+	const spec = (over: Partial<SessionSpec>): SessionSpec => ({
+		cwd: "/repo",
+		access: "edit",
+		model: null,
+		thinking: null,
+		resumeSession: null,
+		systemPromptFile: null,
+		addDirs: [],
+		extraArgs: [],
+		prompt: "",
+		rawLogPath: "/tmp/raw",
+		stderrPath: "/tmp/stderr",
+		...over,
+	});
+	const toolsOf = (args: string[]) => args[args.indexOf("--tools") + 1]?.split(",");
+
+	test("read access lists only tools omp always enables", () => {
+		// omp exits at startup when --tools names a built-in the session lacks. `find` is
+		// semantic search, enabled only with a judge model, so it must not be listed here.
+		expect(toolsOf(ACCESS_ARGS.read)).toEqual(["read", "grep", "glob", "web_search", "todo"]);
+		expect(ACCESS_ARGS.read).toContain("yolo");
+	});
+
+	test("edit and full access keep omp's default tool set", () => {
+		expect(ACCESS_ARGS.edit).not.toContain("--tools");
+		expect(ACCESS_ARGS.full).not.toContain("--tools");
+	});
+
+	test("buildArgs puts the access args after the rpc flags", () => {
+		const args = buildArgs(spec({ access: "read", model: "smol", addDirs: ["/x"] }));
+		expect(args.slice(0, 3)).toEqual(["--mode", "rpc", "--no-title"]);
+		expect(toolsOf(args)).not.toContain("find");
+		expect(args).toEqual(expect.arrayContaining(["--model", "smol", "--add-dir", "/x"]));
+		expect(args).not.toContain("--no-ui");
+	});
 });
